@@ -1,0 +1,33 @@
+# Lean and package checkouts
+.lake/
+lake-packages/
+packages/
+vendor/
+*.olean
+*.olean.*
+*.ilean
+*.trace
+*.o
+*.obj
+
+# Python environments and generated verification reports
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+/verification/
+
+# TeX intermediates and downloaded distributions
+*.aux
+*.log
+*.out
+*.xdv
+*.synctex.gz
+*.zip
+*.tar
+*.tar.gz
+*.tar.xz
+*.tar.zst
+node_modules/
+.DS_Store
+Thumbs.db

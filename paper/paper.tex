@@ -1,0 +1,1116 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,vmargin=.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\pool}{\mathcal H}
+\newcommand{\roadcell}[1]{{\raggedright #1\par}}
+\title{Reconstructing trees of diameter six from the\\ ordinary chromatic symmetric function}
+\author{}
+\date{November 27, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The ordinary chromatic symmetric function distinguishes each finite tree of
+diameter six from every nonisomorphic finite tree. Deleting the leaves
+once gives a core of radius two. We recover the multiset of branches at
+its centre, including the grouping of terminal stars into branches of
+the same size. At a centre adjacent to an original leaf, a three-colour
+evaluation isolates the centre contribution. At a centre without such a
+leaf, a two-colour evaluation separates the branches whose roots carry
+leaves. For the remaining branches, a highest-degree coefficient in star
+coordinates gives all but the last elementary symmetric function of their
+cluster sums. After a logarithmic substitution, an extremal Steiner-subtree
+count supplies the last one. The unrestricted diameter-six
+theorem has a Lean~4 proof.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite simple graph \(G\), let
+\(X_G=\sum_\kappa\prod_{v\in V(G)}x_{\kappa(v)}\), summed over proper
+colourings by positive integers. Stanley asked whether \(X_G\) distinguishes
+trees up to isomorphism \cite{stanley}.
+
+\begin{theorem}\label{thm:main}
+For every pair of finite simple unrooted trees \(T\) and \(S\), on
+arbitrary vertex sets, if \(\operatorname{diam}(T)=6\) and \(X_T=X_S\),
+there exists a graph isomorphism \(T\cong S\).
+\end{theorem}
+
+Gonzalez, Orellana and Tomba reconstruct trees of diameter at most five
+\cite[\S5, Thms.~5.5 and~5.9]{got}. A tree is \emph{proper} if
+every nonleaf has a leaf neighbour. Delete its leaves once and give each
+remaining vertex weight one plus its number of original leaf neighbours.
+Zeng reconstructs a proper tree when the weight of each nonleaf of
+this core occurs only once throughout the core, including in the
+diameter-six case. Weights of terminal vertices may repeat
+\cite[Thm.~1.1 and Cor.~3.2]{zeng}. Theorem~\ref{thm:main} allows every
+multiplicity and every placement of leaves.
+
+\begin{corollary}\label{cor:small}
+For finite unrooted trees \(T,S\), if \(\operatorname{diam}(T)\le 6\)
+and \(X_T=X_S\), then \(T\cong S\).
+\end{corollary}
+\begin{proof}
+The order handles the one-vertex tree. Otherwise the chromatic symmetric
+function gives the number of paths of each positive length
+\cite[Cor.~5]{mmw}, so the two trees have the same diameter.
+For diameter at most five apply the result of Gonzalez, Orellana and
+Tomba. For diameter six apply Theorem~\ref{thm:main}.
+\end{proof}
+
+Two further results concern proper trees at unbounded diameter. Awan
+distinguishes a tree with Zeng's weight-isolation hypothesis among
+proper trees using the specialization at \(p_1=0\) of the first
+power-sum derivative \cite[Thm.~1]{awan}.
+For each fixed \(k\ge 2\), Orellana and Tomba prove that Stanley's
+conjecture is equivalent to its restriction to proper trees all of whose
+leaf components have order \(k\) \cite[Cor.~4.12]{ot}. In their star
+construction, adjoining \(k-1\) leaves at every vertex of a nontrivial
+tree increases its diameter by two. Aliste-Prieto, de Mier and Zamora
+give, for each fixed \(k\), nonisomorphic trees with the same restricted \(U_k\)
+\cite[Cor.~2.3]{apmz}. Heil and Ji checked distinguishability of all
+trees through 29 vertices by computation \cite[Thm.~4.5]{hj}.
+
+The geometry behind the proof is visible after deleting the original
+leaves once. The remaining tree \(K\) has a unique centre \(o\).
+Its nonterminal vertices consist of \(o\) and \(b\ge2\) \emph{wing
+roots}, each adjacent to \(o\). A terminal vertex of \(K\), with its original leaves,
+forms a star, or \emph{cluster}, of order \(q\ge2\). Each cluster attaches
+to the centre or to a wing root. Call a core vertex \emph{bare} if it has
+no original leaf neighbour, and \emph{leafy} otherwise. The \emph{pool} at
+a site is the multiset of its cluster orders. We must recover the centre's
+pool and direct leaf count and the multiset of these same pairs for the
+wings.
+
+\begin{example}\label{ex:thirteen}
+Take a bare centre, no central clusters, and two bare wing roots.
+Give one tree the wing pools \(\{2,2\}\) and \(\{3,3\}\), and give
+the other two copies of \(\{2,3\}\). Both trees have 13 vertices.
+In the star variables \(Z_m\) of Section~\ref{sec:stars}, with
+\(u=Z_1\), their entire highest-degree part in \(Z_2,Z_3,\ldots\) is
+\[
+ 3Z_2^2 Z_3^3+2Z_2^3 Z_3 Z_4-4uZ_2^3 Z_3^2 .
+\]
+Indeed the two wings together contain two clusters of each order, as
+in \eqref{eq:baretop}. A pair at distance six chooses one original
+cluster leaf in each wing. The first tree has \(2\cdot4=8\) such pairs,
+and the second has \(3\cdot3=9\). This is the two-mark instance of the
+Steiner count that recovers the missing grouping of clusters.
+\end{example}
+
+\begin{table}[htbp]
+\centering\small
+\caption{The four cases of Theorem~\ref{thm:main}. All tests start from
+the ordinary chromatic symmetric function.}\label{tab:route}
+\begin{tabular}{@{}p{.20\linewidth}@{\hspace{.025\linewidth}}p{.29\linewidth}
+  @{\hspace{.025\linewidth}}p{.46\linewidth}@{}}
+\toprule
+Case & How to recognize it & How to recover the centre and wings\\
+\midrule
+\roadcell{Every core vertex leafy}
+& \roadcell{The joint types contain no bare vertex. Equivalently, the
+original leaf edges meet every vertex.}
+& \roadcell{Separate the two centre contributions in the weighted independent-set
+polynomial, then factor to recover each wing (Section~\ref{sec:leafy}).}\\
+\addlinespace
+\roadcell{Bare centre, any mixture of wings}
+& \roadcell{The star degree detects a bare--bare edge, or the three-colour
+sum gives the sole bare vertex \(b\) nonterminal neighbours.}
+& \roadcell{Determine the centre degree and separate the leafy wings by a
+two-colour evaluation. Use star and Steiner coefficients for any bare
+wings, then subtract to find the centre pool (Section~\ref{sec:bare}).}\\
+\addlinespace
+\roadcell{Leafy centre, one bare wing}
+& \roadcell{The sole bare vertex has one nonterminal core neighbour, detected by
+the three-colour evaluation.}
+& \roadcell{Its terminal neighbours give the bare-wing pool. Two Taylor
+coefficients and factorization give the centre and all leafy wings
+(Sections~\ref{sec:three}--\ref{sec:leafy}).}\\
+\addlinespace
+\roadcell{Leafy centre, at least two bare wings}
+& \roadcell{The joint types give at least two bare vertices. The star
+degree rules out an edge between them.}
+& \roadcell{The highest star layer gives the centre weight and the bare-wing
+pools. Apply the same two-coefficient calculation and factorization
+(Sections~\ref{sec:stars}--\ref{sec:leafy}).}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The ordinary data and the centre}\label{sec:data}
+
+For each \(m\ge0\), setting \(x_{m+1}=x_{m+2}=\cdots=0\) gives the
+proper-colouring polynomial in \(m\) independent variables. These finite
+polynomials determine \(X_T\), since every monomial involves finitely
+many colours. Thus equality for all \(m\) is exactly the ordinary
+input. The two- and three-colour sums below are substitutions in its
+forest expansion.
+
+The common homogeneous degree gives \(n\). Write \(p_j=\sum_i x_i^j\)
+and \(p_\lambda=\prod_i p_{\lambda_i}\). For \(\lambda\vdash n\) put
+\[
+ N(\lambda)=(-1)^{n-\ell(\lambda)}[p_\lambda]X_T,\qquad
+ U(\boldsymbol X)=\sum_\lambda N(\lambda)\prod_{q\in\lambda}X_q .
+\]
+Inclusion--exclusion over monochromatic edges gives
+\(X_T=\sum_{A\subseteq E}(-1)^{|A|}p_{\lambda(A)}\), where \(\lambda(A)\)
+lists the component orders of the spanning forest \((V,A)\)
+\cite[Thm.~2.5]{stanley}. For a tree \(|A|=n-\ell(\lambda(A))\), so
+\(N(\lambda)\) counts the edge subsets of that type. We call any quantity
+computed from \(U\) observable.
+
+\begin{lemma}\label{lem:steiner}
+The number \(M(j,h)\) of \(j\)-vertex sets whose minimal spanning subtree
+has \(h\) edges is observable for every \(1\le j\le n\).
+\end{lemma}
+\begin{proof}
+For a retained set of \(e\) edges, count the \(j\)-sets contained in one
+component. A fixed \(j\)-set contributes exactly when all its subtree edges
+are retained. Thus
+\begin{equation}
+\sum_{\ell(\lambda)=n-e}N(\lambda)\sum_{q\in\lambda}\binom qj
+=\sum_{h=0}^e M(j,h)\binom{n-1-h}{e-h}.
+\label{eq:triangle}
+\end{equation}
+For \(e=0,\ldots,n-1\) this is a triangular system with diagonal one.
+In particular \(M(2,h)\) counts pairs at distance \(h\). The largest
+\(h\) for which this count is positive is six for \(T\), and hence
+also for \(S\).
+\end{proof}
+
+Write \(K\) for the core obtained by deleting the original leaves once.
+A diameter path loses its two ends. Each end of a longest path of \(K\)
+has an original leaf neighbour and extends by one edge. Hence \(K\)
+has diameter four and shares the unique midpoint \(o\) of a diameter
+path with \(T\). Every vertex of \(K\) lies within distance two of \(o\).
+For \(v\in K\) put
+\[
+ \ell_v=\#\{\text{original leaves at }v\},\qquad
+ w_v=1+\ell_v,\qquad d_v=\deg_K(v)-1 .
+\]
+A vertex of \(K\) is \emph{bare} if \(w_v=1\). Each terminal vertex
+of \(K\) has \(d_v=0\), \(w_v=q\ge2\), and represents a star of order
+\(q\), called a cluster. The vertices with \(d_v>0\) induce a star with
+centre \(o\) and \(b\ge2\) other vertices, the wing roots. A wing consists
+of one of these roots and its descendants in \(T\) rooted at \(o\).
+Let \(H_0\) and \(H_i\) be the multisets of cluster orders attached to
+the centre and to wing root \(i\), respectively. Set \(c=w_o\),
+\(d_0=b+|H_0|-1\), \(k_i=|H_i|=d_i\ge1\), and \(a_i=w_i-1\).
+The data to recover are \((c-1,H_0)\) and the unordered family of
+\((a_i,H_i)\).
+
+\begin{lemma}\label{lem:types}
+The input determines the multiset of \((d_v,w_v)\) on \(K\), the number
+\(b\), and the union \(H_{\rm all}=\biguplus_{i=0}^b H_i\).
+\end{lemma}
+\begin{proof}
+Let \(D_v=\deg_T(v)\) and \(e(A)\) count the edges internal to a vertex set
+\(A\). The two-colour sum
+\[
+ G=\sum_{A\subseteq V}a^{|A|}y^{\sum_{v\in A}D_v}(1+w)^{e(A)}
+\]
+can be read from \(U\). To see this, set \(A^c=V\setminus A\) and let
+\(f\) count edges between the two sets. The degree sum in \(A\) is
+\(2e(A)+f\), whereas \(n-1=e(A)+e(A^c)+f\). Subtraction gives
+\(\sum_{v\in A}D_v=n-1+e(A)-e(A^c)\). After removing the common
+factor \(y^{n-1}\), the edge weights in \(G\) are \((1+w)y\) inside
+\(A\), \(y^{-1}\) inside \(A^c\), and one across the two sets.
+Expand each weight as one plus its increment. Every retained edge
+then has endpoints of the same colour. A retained tree component of
+order \(j\) can lie in either colour class, giving the substitution
+\[
+ X_j=a^j\big((1+w)y-1\big)^{j-1}+(y^{-1}-1)^{j-1},
+ \qquad G=y^{n-1}U(\boldsymbol X).
+\]
+Now put \(y=x,\ a=(t-1)/x,\ 1+w=(1-tz/x)/(1-t)\).
+An original leaf whose parent lies outside \(A\) has two choices of
+total weight \(1+ax=t\). With its parent inside \(A\), the sum is
+\(1+ax(1+w)=tz/x\). There are \(L=N((n-1,1))\) original leaves.
+After extracting their common factor \(t^L\), a selected core vertex
+has weight \(ax^{D_v}(z/x)^{\ell_v}=-(1-t)x^{d_v}z^{\ell_v}\).
+Write \(V_v=x^{d_v}z^{\ell_v}\) and \(H=G/t^L\).
+Retaining a factor \(1+w\) for each edge inside the selected set \(B\) gives
+\begin{equation}
+ H=\sum_{B\subseteq K}(-1)^{|B|}\prod_{v\in B}V_v\,
+       (1-t)^{|B|-e(B)}(1-tz/x)^{e(B)} .
+ \label{eq:two}
+\end{equation}
+At \(t=0\) this is \(\prod_v(1-V_v)\). Set \(x=y,\ z=y^{n+1}\).
+Each \(d_v+(n+1)\ell_v\) is positive and \(0\le d_v<n+1\).
+The smallest positive degree in the resulting product and the negative
+of its coefficient give the smallest exponent and its multiplicity.
+Divide out these factors and repeat. Finally \(b+1\) is the number of
+positive \(d_v\)'s and the zero-\(d_v\) row gives \(H_{\rm all}\).
+In terms of the original tree, \(D_v=d_v+1+\ell_v\), so the result
+also yields the degree and leaf-neighbour information of Liu and Tang
+\cite[Thm.~4.9]{liu}.
+\end{proof}
+
+\section{The highest layer in star coordinates}\label{sec:stars}
+
+The forest polynomial of the \(m\)-vertex star gives the following
+triangular change of variables. Put \(u=X_1=Z_1\) and
+\(Z_m=\sum_{j=0}^{m-1}\binom{m-1}j u^j X_{m-j}\).
+For a fixed cut of the core, a block with \(k\) vertices of total weight
+\(m\) contributes
+\begin{equation}
+ \sum_{j=0}^{m-k}\binom{m-k}j u^j X_{m-j}
+ =\sum_{j=0}^{k-1}\binom{k-1}j(-u)^j Z_{m-j}.
+ \label{eq:block}
+\end{equation}
+The left side cuts any subset of its \(m-k\) pendant edges. In the right
+side the coefficient of \(u^h X_{m-h}\) is the coefficient of \(v^h\) in
+\(\sum_j\binom{k-1}j(-v)^j(1+v)^{m-j-1}=(1+v)^{m-k}\).
+Multiplying over the blocks and summing over core cuts gives \(U\).
+
+Write \(p=\#\{v:w_v>1\}\) and \(B=\{v:w_v=1\}\). Write \(\nu\) for
+matching number. The ordinary entry \(N((2^k,1^{n-2k}))\) counts exactly
+the \(k\)-edge matchings of \(T\). Moreover \(\nu(T)=p+\nu(K[B])\).
+Choose one pendant edge at every nonbare vertex and a maximum matching
+among the bare vertices. Conversely every matching edge either uses
+a nonbare vertex or lies in \(K[B]\). Thus the ordinary table already
+detects the existence of a bare--bare edge.
+
+The largest number of
+factors \(Z_m\) with \(m\ge2\), counted with multiplicity, in a nonzero
+term is \(p+\nu(K[B])\). In fact
+each such block uses a nonbare vertex or a bare--bare edge. All bare--bare
+edges touch \(o\), so \(\nu\le1\). If \(\nu=1\), join \(o\) to one bare
+root as an all-bare block and assign each other bare root to one of its
+terminals. If \(\nu=0\), assign each bare vertex to a nonbare neighbour.
+With each \(Z_m=1\) for \(m\ge2\) and \(u=0\), every surviving term
+has positive coefficient. The indicated cuts therefore attain the bound.
+Equivalently, setting \(Z_m=\tau\) for \(m\ge2\) and \(u=0\) makes
+\([\tau^{p+1}]U\) positive exactly when there is a bare--bare edge.
+Consequently two or more bare vertices without such an edge force a
+leafy centre. A bare--bare edge forces a bare centre. For a single bare
+vertex, Lemma~\ref{lem:one} locates it by its neighbours.
+
+In the field of rational functions set
+\[
+ P=\prod_{w_v>1} Z_{w_v},\qquad r_q=Z_{q+1}/Z_q-u\quad(q\ge2).
+\]
+Writing \(\tau=Z_2\), the inverse change of coordinates is
+\[
+ S_2=1,\qquad S_{m+1}=(u+r_m)S_m,\qquad Z_m=\tau S_m\quad(m\ge2).
+\]
+Thus \(u,\tau,r_2,r_3,\ldots\) are independent, and the power of
+\(\tau\) records the number of nonsingleton factors. Temporarily index
+the \(s\) bare wing roots by \(1,\ldots,s\) and put
+\(L_i=\sum_{q\in H_i}r_q\), summing over occurrences.
+Let \(e_j\) denote the elementary symmetric polynomial of degree \(j\)
+in these \(s\) linear forms, with \(e_0=1\).
+
+\begin{lemma}\label{lem:top}
+Let \(A\) be the entire highest layer in the preceding grading. If
+\(c\ge2\), then
+\begin{equation}
+ A/P=\sum_{j=0}^s e_{s-j}\prod_{h=0}^{j-1}(u+r_{c+h}).
+ \label{eq:leafytop}
+\end{equation}
+If \(c=1\) and \(s\ge1\), then
+\begin{equation}
+ A/(PZ_2)=\sum_{j=1}^s e_{s-j}\prod_{h=2}^{j}(u+r_h).
+ \label{eq:baretop}
+\end{equation}
+In the second case \(e_0,\ldots,e_{s-1}\) are observable.
+\end{lemma}
+\begin{proof}
+For a leafy centre, each nonbare vertex lies in a separate block at
+degree \(p\). A bare root may stand alone, giving \(u\), join one
+terminal of order \(q\), giving the relative factor
+\((Z_{q+1}-uZ_q)/Z_q=r_q\), or join the centre. The latter choices
+all act on the same block. If \(k\) roots join it, \eqref{eq:block}
+gives \(\sum_{h=0}^k\binom kh(-u)^h Z_{c+k-h}=(E-u)^k Z_c\),
+where \(E\) shifts only the index of the designated \(Z\), leaving
+scalar coefficients fixed. For each root the sum of the three choices
+is \(u+L_i+(E-u)=E+L_i\). Dividing out \(P\) gives
+\(\prod_i(E+L_i)Z_c/Z_c\), which expands as \eqref{eq:leafytop}.
+
+Suppose now that the centre is bare and \(s\ge1\). A contributing core
+cut must give \(p+1\) nonsingleton factors. Each of the \(p\) nonbare
+vertices must lie in its own block, and another block must contain at
+least two bare vertices. The latter block contains the centre and a
+nonempty set \(J\) of bare roots. All terminal edges incident with
+that block are cut. Every leafy root is separated from the centre and
+from all its terminals. Each remaining bare root is isolated or
+retains the edge to exactly one of its own terminals. Conversely, such
+a \(J\) and the choice of zero or one actual terminal at each outside
+bare root specify every retained core edge. Two equal-order terminals
+at a root give two choices of edge. Repeated wings also give distinct
+choices of indices in \(J\).
+
+Write \(C_+=\prod_{w_v>1}S_{w_v}\). This factor includes every terminal
+occurrence and every leafy wing root. For \(k=|J|\), the central block
+has \(k+1\) bare vertices and no original leaves. Its coefficient of
+\(\tau\) is
+\[
+ C_k=\sum_{h=0}^{k-1}\binom kh(-u)^h S_{k+1-h}.
+\]
+The omitted \(h=k\) term of \eqref{eq:block} ends in \(Z_1=u\)
+and has degree zero in \(\tau\). The coefficient \(C_k\) is nonzero,
+as its value at \(u=0\) is \(S_{k+1}|_{u=0}\ne0\). An isolated
+bare root contributes \(u\), and an attached terminal contributes
+\(r_q\) after its \(S_q\) factor has been taken out. Thus the cuts
+just described are exactly those that contribute, and their sum gives
+\begin{equation}\label{eq:actual}
+ [\tau^{p+1}]U
+ =C_+\!\!\sum_{\varnothing\ne J\subseteq\{1,\ldots,s\}}\!
+                C_{|J|}\prod_{i\notin J}(u+L_i).
+\end{equation}
+Here \(U\) is expressed in the coordinates \(u,\tau,(r_q)\).
+The joint types give the same \(C_+\) on any two trees with the same
+input. Each \(S_q\) is a product of nonzero polynomials, so \(C_+\)
+can be cancelled in \(\Q[(r_q)_{q\ge2},u]\). In particular, when
+every wing root is bare, \(C_+=\prod_{q\in H_{\rm all}}S_q\)
+and \(p=|H_{\rm all}|\). No grouping of this multiset is needed for
+the cancellation.
+
+Fix \(s-j\) roots from which \(L_i\) is taken in \eqref{eq:actual}.
+The remaining sum is \(\sum_{k=1}^j\binom jk u^{j-k}C_k=S_{j+1}\).
+Indeed the multiplier of \(u^{j-m}S_{m+1}\) in the expanded sum is
+\(\binom jm\sum_{k=m}^j(-1)^{k-m}\binom{j-m}{k-m}\), which vanishes
+for \(1\le m<j\) and equals one for \(m=j\). Since
+\(P=\tau^p C_+\), this proves \eqref{eq:baretop}. The basis elements
+\(S_{j+1}\) are monic in \(u\) of successive degrees \(j-1\).
+The \(e_j\) are independent of \(u\), so descending comparison gives
+\(e_0,\ldots,e_{s-1}\). The coefficient of \(u^{s-1}\) after
+cancellation is \(e_0=1\), proving that this layer survives summation.
+\end{proof}
+
+For a bare centre with \(s=0\) the degree is \(p\). Indeed it is the
+sole bare vertex. The sum in \eqref{eq:actual} is empty at \(p+1\).
+All wings will then be recovered by the two-colour calculation alone.
+For \(s\ge1\), the single missing polynomial \(e_s\) explains the
+coincidence in Example~\ref{ex:thirteen}. There \(s=2\),
+\(P=Z_2^2 Z_3^2\), and \eqref{eq:baretop} gives
+\(A=PZ_2(2r_2+2r_3+u+r_2)\) for both trees.
+
+\begin{lemma}\label{lem:weight}
+If \(c\ge2\) and \(s\ge2\), the joint types and highest layer determine
+\(c\) and the entire unordered family of bare-wing pools.
+\end{lemma}
+\begin{proof}
+The bare entries \((d_v,1)\) in the joint types give the multiset of
+bare-wing cluster counts \(k_i=d_i\). It can also be read from the
+normalized layer, since setting every \(r_q=r\) in \eqref{eq:leafytop}
+gives \(\prod_i(u+r+k_i r)\). Suppose two possible centre weights satisfy
+\(c<c'\).
+
+For \(s\ge3\) perturb only \(r_{c'+s-1}\) from \(r\) to \(r+v\).
+Write \(m_i,m'_i\) for the multiplicities of that order in the two families.
+In the products indexed by \(h\) in \eqref{eq:leafytop}, this order
+occurs only in the last slot of the larger centre's \(j=s\) term.
+The pool forms also change, by \(m_i v\) or \(m'_i v\). Putting
+\(u+r=1\) leaves the polynomial identity
+\begin{equation}
+ \prod_i(1+k_i r+m_i v)-\prod_i(1+k'_i r+m'_i v)=v .
+ \label{eq:slopes}
+\end{equation}
+Pair the wings so that \(k'_i=k_i\), and put
+\(\alpha_i=m_i/k_i,\ \alpha'_i=m'_i/k_i\). On the line
+\(r=-1/k_i-\alpha_i v\) the first product vanishes. The \(i\)-th factor
+of the second is \((m'_i-m_i)v\). Cancelling \(v\) gives
+\[
+ (m'_i-m_i)\prod_{j\ne i}
+ \big(1-k_j/k_i+k_j(\alpha'_j-\alpha_i)v\big)=-1 .
+\]
+Thus \(\alpha'_i\ne\alpha_i\), while every \(j\ne i\) has
+\(\alpha'_j=\alpha_i\), since every factor of a nonzero constant in
+\(\Q[v]\) is constant. Three distinct indices now give
+\(\alpha_1=\alpha'_3=\alpha_2=\alpha'_1\), a contradiction.
+
+For \(s=2\) write \(a=r_c,\ b'=r_{c+1},\ g=r_{c'},\ h=r_{c'+1}\).
+The index of \(h\) is strictly larger than the other three indices.
+The only possible coincidence among the four variables is \(b'=g\).
+Pair the two wings by their cluster counts \(k,l\), allowing \(k=l\).
+Write their pool forms as \(P_1,Q_1\) for centre weight \(c\) and
+\(P_1+L,Q_1+M\) for centre weight \(c'\). For the first weight,
+\eqref{eq:leafytop} is
+\[
+ (u+a)(u+b')+(u+a)(P_1+Q_1)+P_1Q_1 .
+\]
+For the second, replace \((a,b',P_1,Q_1)\) by
+\((g,h,P_1+L,Q_1+M)\). Both quadratics are monic in \(u\).
+Equality of their linear coefficients reads
+\[
+ a+b'+P_1+Q_1=g+h+P_1+Q_1+L+M,
+ \qquad L+M=a+b'-g-h .
+\]
+Equality of the constant coefficients reads
+\[
+ ab'+a(P_1+Q_1)+P_1Q_1
+ =gh+g(P_1+Q_1+L+M)+(P_1+L)(Q_1+M).
+\]
+Expanding the last product, cancelling \(P_1Q_1\), and collecting like terms gives
+\[
+  (L+g-a)Q_1+(M+g-a)P_1+LM=ab'-gh-g(L+M).
+\]
+Write \(H_1=L-a+g\) and \(H_2=M-a+g\) for the two linear forms
+in parentheses. Using the first comparison to eliminate \(h\) gives
+\begin{align*}
+ H_1Q_1+H_2P_1+LM
+   &=ab'-g(h+L+M)\\
+   &=ab'-g(a+b'-g)=(a-g)(b'-g).
+\end{align*}
+
+At the point \(\boldsymbol{1}\) with every \(r_q=1\), the paired
+forms count their clusters, so \(P_1(\boldsymbol{1})=k\),
+\(Q_1(\boldsymbol{1})=l\) and \(L=M=H_1=H_2=0\) there. Take an arbitrary
+direction \(\xi=(\xi_q)\) and put \(r_q=1+\varepsilon\xi_q\).
+Both \(LM\) and \((a-g)(b'-g)\) have zero linear term in \(\varepsilon\),
+since each is a product of two forms vanishing at \(\boldsymbol{1}\).
+In \(H_1Q_1+H_2P_1\) the linear term is
+\(lH_1(\xi)+kH_2(\xi)\), since the \(H_i\) are homogeneous linear
+forms. This holds for every \(\xi\). Together with the earlier
+comparison of the coefficients of \(u\), it gives
+\[
+ lH_1+kH_2=0,\qquad
+ H_1+H_2=L+M-2(a-g)=-a+b'+g-h=:K_0 .
+\]
+If \(k=l\), the first identity gives \(kK_0=0\). But \(k\ge1\), and
+the coefficient of the independent variable \(h\) in \(K_0\) is \(-1\).
+If \(k\ne l\), solving the two identities gives
+\[
+ H_1=\frac{k}{k-l}K_0,\qquad H_2=-\frac{l}{k-l}K_0.
+\]
+We may set \(h=-a+b'+g\), leaving the other coordinates free. Then
+\(H_1=H_2=0\) and hence \(L=M=a-g\). The constant-coefficient equation
+would give \((a-g)^2=(a-g)(b'-g)\), or \((a-g)(a-b')=0\), for all
+remaining inputs. Taking \(a=1\) and \(b'=g=0\) gives a contradiction.
+This assignment also works when \(c'=c+1\) and the middle variables
+coincide. Thus two different centre weights cannot give the same layer.
+
+For the unique \(c\), the monic basis in \eqref{eq:leafytop} gives every
+\(e_j\) by descending degree in \(u\). The monic linear factors of
+\(\prod_i(Z+L_i)\) determine the forms, including repetitions. Coefficients
+of each form give the pool.
+\end{proof}
+
+\section{The three-colour evaluation}\label{sec:three}
+
+One evaluation of the original cut polynomial will resolve the ambiguous
+positions of bare vertices and separate the two possible colours of a
+nonbare centre. Use independent \(t,x,Y\) and put
+\begin{align*}
+ D&=\frac{1-x}{1+tx-Y},&
+ u_*&=1+(Y-1)D,\\
+ (a_R,a_B,a_C)&=(tDx,YD,u_*-tDx-YD),&
+ \gamma&=\frac{a_C}{D}=\frac{x+tx^2-Y}{1-x}.
+\end{align*}
+Give the colours spectral values \((u_R,u_B,u_C)=(x,1,0)\).
+Define \(J\) by substituting \(X_j=\sum_i a_i(u_i-u_*)^{j-1}\)
+in \(U\) and dividing by \(YD^{|K|}\). All evaluations here initially
+take place in a rational function field.
+
+\begin{lemma}\label{lem:colours}
+Let \(R\) range over independent sets of the core and \(C\) over subsets
+of bare vertices disjoint from \(R\). Write \(w_R=\sum_R w_v\),
+\(d_A=\sum_A d_v\), \(e_C\) for the number of edges inside \(C\), and
+\(e(R,C)\) for the number between \(R\) and \(C\). Then
+\begin{equation}
+ J=\sum_{R,C}t^{|R|}x^{w_R}Y^{d_R+d_C-e_C-e(R,C)}
+          \gamma^{|C|-e_C}(-tx-Y)^{e_C}.
+ \label{eq:colour}
+\end{equation}
+\end{lemma}
+\begin{proof}
+In a vertex-colouring sum give each colour \(i\) activity \(a_i\),
+a monochromatic edge weight \(1+(u_i-u_*)/a_i\), and every other edge
+weight one. Expanding the increments gives exactly the substitution
+defining \(J\), since each connected retained block of order \(j\) has
+\(j-1\) edges. Summing the colour of an original leaf yields \(u_i\)
+at its parent. Thus colour \(C\) is restricted to bare vertices. The
+red, blue and third-colour monochromatic edge weights are respectively
+\(0,Y^{-1},-(tx+Y)/\gamma\). In particular \(R\) is independent.
+Let \(A=R\cup C\) and let \(B'\) be the blue core vertices. Of the
+\(|K|-1\) core edges, exactly \(\sum_{v\in A}(d_v+1)-e(A)\) meet \(A\),
+as the degree sum counts the internal edges twice. All the other edges
+lie in \(B'\), so
+\[
+ |B'|-e(B')-1=d_R+d_C-e(A)=d_R+d_C-e_C-e(R,C).
+\]
+The left side is the net exponent of \(Y\) from the blue activities,
+the blue--blue edges and the normalizing factor \(Y^{-1}\).
+The remaining vertex and edge factors give \eqref{eq:colour}.
+\end{proof}
+
+\begin{lemma}\label{lem:one}
+If there is one bare vertex, \(J\) gives the types of all its neighbours.
+If there are exactly two adjacent bare vertices, \(J\) identifies the
+centre's type.
+\end{lemma}
+\begin{proof}
+Put \(\gamma_0=(x-Y)/(1-x)\), \(\gamma_1=x^2/(1-x)\),
+and \(H_+=\sum_{w_v>1}x^{w_v}Y^{d_v}\).
+For a sole bare vertex of excess degree \(a\), let \(N\) be the same sum
+over its neighbours. At order one in \(t\), \eqref{eq:colour} gives
+\[
+ [t]J=(x+\gamma_1)Y^a+(1+\gamma_0Y^a)H_+
+                +\gamma_0Y^a(Y^{-1}-1)N .
+\]
+The last multiplier is nonzero. The number of neighbours of positive
+excess degree is \(b\) at the centre and one at a wing root. In the latter
+case the terminals in \(N\) give its whole pool.
+
+For two adjacent bare vertices, one is the centre and the other a wing
+root. Write \(a,d\) for their excess degrees. If \(a=d\), this common
+value already identifies the centre type. Otherwise let \(N_a,N_d\)
+denote the nonbare-neighbour sums at the respective vertices. They have
+no common neighbour, since a shared neighbour would complete a triangle.
+We compute the part of \([t]J\) in which a nonbare vertex is red.
+Only zero or one red vertex can contribute at order one.
+
+First put \(S=Y^a+Y^d-Y^{a+d}\). With no red vertex, the third-colour
+set can be empty, either singleton, or the adjacent pair. Its four
+weights in \eqref{eq:colour} sum to
+\[
+ 1+\gamma(Y^a+Y^d)+\gamma Y^{a+d-1}(-tx-Y).
+\]
+Their coefficient of \(t\) is \(\gamma_1S-\gamma_0xY^{a+d-1}\).
+With a bare vertex red, the other bare vertex is blue or takes the third
+colour. Summing these two choices for each possible red vertex gives the
+additional coefficient \(x(Y^a+Y^d+2\gamma_0Y^{a+d-1})\).
+All these terms are known from \(a,d\).
+
+There remains one nonbare red vertex \(v\), with factor
+\(t x^{w_v}Y^{d_v}\). In the remaining factors we can set \(t=0\).
+Before accounting for edges from \(v\) to the third-colour set, its
+four possible subsets of the bare pair have respective weights
+\[
+   1,\qquad \gamma_0Y^a,\qquad \gamma_0Y^d,\qquad
+   -\gamma_0Y^{a+d}.
+\]
+The last sign comes from the edge within the pair. Summing over \(v\)
+gives a background \((1+\gamma_0 S)H_+\). For a neighbour of the
+vertex of excess \(a\), the singleton containing that vertex and the full
+pair each acquire a factor \(Y^{-1}\). Their correction is therefore
+\(\gamma_0(Y^{-1}-1)(Y^a-Y^{a+d})\) times the weight of that red
+vertex. The vertex of excess \(d\) gives the corresponding correction
+with \(d\) in place of \(a\). Thus, after subtracting the known
+zero-red, bare-red and background contributions from \([t]J\) and
+dividing by \(\gamma_0(Y^{-1}-1)\), we know the polynomial
+\[
+ (Y^a-Y^{a+d})N_a+(Y^d-Y^{a+d})N_d .
+\]
+Evaluate this polynomial at \(x=1\) after the division. Write \(H_*(Y)\)
+for the sum of \(Y^{k_i}\) over the \(b-1\) nonbare wing roots, known
+from their types. If \(a\) belongs to the centre, it has these roots
+and \(a-b+1\) central terminals as nonbare neighbours. The bare wing
+has \(d\) terminals. Thus \(N_a(1,Y)=H_*(Y)+a-b+1\) and
+\(N_d(1,Y)=d\). Assigning the centre to \(d\) instead would give
+\(N_a(1,Y)=a\) and \(N_d(1,Y)=H_*(Y)+d-b+1\). The two predictions
+for the observed polynomial differ by
+\((Y^a-Y^d)(H_*(Y)-(b-1))\). The first factor is nonzero since
+\(a\ne d\). The second has constant term \(-(b-1)\ne0\) since every
+\(k_i>0\). This distinguishes the centre type.
+\end{proof}
+
+\section{A centre with an original leaf}\label{sec:leafy}
+
+Write \(P_j=\prod_{q\in H_j}(1+tx^q)\) and
+\(P_{\rm all}=\prod_{j=0}^bP_j\), which is known by
+Lemma~\ref{lem:types}. First suppose there are no bare vertices.
+This case has a second direct test. Every spanning forest without an
+isolated vertex contains all \(L\) original leaf edges, which are distinct
+since \(n>2\). Such a forest with exactly \(L\) retained edges exists
+precisely when every nonleaf has a leaf neighbour. The test uses entries
+\(N(\lambda)>0\) with \(\ell(\lambda)=n-L\) and no part equal to one.
+Equation~\eqref{eq:colour} becomes the weighted independent-set
+polynomial. When the centre is omitted, each wing can select its root
+or choose freely among its terminals. When the centre is selected, all
+its neighbours are excluded and every wing terminal remains available.
+Conditioning on these two possibilities gives
+\begin{equation}
+ J=P_0\prod_{i=1}^b(P_i+tx^{w_i}Y^{k_i})+
+             tx^cY^{d_0}\prod_{i=1}^bP_i .
+ \label{eq:proper}
+\end{equation}
+To read \(d_0\), subtract \([t^2]J(t,1,Y)\) from the sum of \(Y^{d_u+d_v}\)
+over all unordered pairs of distinct vertices of \(K\), which is known from
+their types. The result \(E(Y)\) counts edges by excess-degree sum.
+There are \(d_0-b+1\) central terminal edges, \(k_i\) terminal edges at
+root \(i\), and one edge from that root to the centre. Hence
+\[
+ E(Y)=(d_0-b+1)Y^{d_0}+\sum_i k_iY^{k_i}+\sum_iY^{d_0+k_i}.
+\]
+Subtract the known sum \(\sum_{d_v>0}d_vY^{d_v}
+=d_0Y^{d_0}+\sum_i k_iY^{k_i}\). What remains is
+\(Y^{d_0}(\sum_i Y^{k_i}-(b-1))\). Its lowest nonzero exponent gives
+\(d_0\), because the parenthesis has constant term \(1-b\ne0\).
+
+Let \(K_*=\sum_i k_i\), known by subtracting \(d_0\) from the total
+excess degree of interior vertices, and \(W_*=\sum_i w_i\). Each
+\(k_i>0\), so the first term of \eqref{eq:proper} reaches degree \(K_*\)
+in \(Y\) only by selecting all \(b\) roots. Thus
+\[
+ [Y^{K_*}]J=t^b x^{W_*}P_0+
+        \one_{K_*=d_0}\,t x^c\prod_{i=1}^bP_i .
+\]
+If \(K_*\ne d_0\), the coefficient of \(t^b\) gives \(x^{W_*}\) since
+\(P_0(0,x)=1\). Division recovers \(P_0\), whose linear term lists
+the central terminals. The sum of the interior weights minus \(W_*\)
+gives \(c\).
+
+If \(K_*=d_0\), the centre-red term contributes at the same \(Y\)-degree.
+Its coefficient of \(t\) is \(x^c\), the entire coefficient at that order
+since \(b\ge2\). We can now subtract \(c\) from the known sum of the
+interior weights to find \(W_*\). At degree two in \(t\), the centre-red
+term selects one additional terminal in any wing and contributes
+\(x^c\sum_{i=1}^b\sum_{q\in H_i}x^q\). The all-roots term
+\(t^b x^{W_*}P_0\) can contribute at that order only when \(b=2\),
+in which case it supplies \(x^{W_*}\) from the constant term of \(P_0\).
+Consequently
+\[
+ x^{-c}\big([t^2 Y^{K_*}]J-\one_{b=2}x^{W_*}\big)
+ =\sum_{i=1}^b\ \sum_{q\in H_i} x^q .
+\]
+The multiplicity of \(x^q\) on the right counts all order-\(q\) wing
+terminals. Subtracting these counts from the total pool gives \(H_0\),
+even when a central and a wing terminal share the same order.
+
+Now suppose the nonbare centre has \(s\ge1\) bare wings. Their unordered
+pools are known by Lemma~\ref{lem:one} for \(s=1\) and
+Lemma~\ref{lem:weight} for \(s\ge2\). Write \(\mathcal B,\mathcal P\)
+for the sets of bare and nonbare wing roots, and put
+\[
+ \widehat P_i=\prod_{q\in H_i}(1+tx^q/Y),\quad
+ B_i=P_i+txY^{k_i}+\gamma Y^{k_i}\widehat P_i,\quad
+ C_i=P_i+\gamma Y^{k_i-1}\widehat P_i .
+\]
+The two terms of \eqref{eq:colour} conditional on a blue or red centre give
+\begin{align}
+ J={}&P_0\prod_{i\in\mathcal B}B_i
+            \prod_{i\in\mathcal P}(P_i+tx^{w_i}Y^{k_i})\notag\\
+ &+tx^cY^{d_0}
+     \frac{P_{\rm all}}{P_0\prod_{i\in\mathcal B}P_i}
+                   \prod_{i\in\mathcal B}C_i .
+ \label{eq:ghost}
+\end{align}
+A blue centre permits any root colour. A third-colour root divides the
+weight of each red terminal by \(Y\). With a red centre, no root can be
+red, and a third-colour root incurs one further factor \(Y^{-1}\).
+This also covers empty products.
+
+\begin{lemma}\label{lem:lift}
+For \(s\ge1\), the coefficients of \(t\) and \(t^2\) in a single
+rational specialization of \eqref{eq:ghost}, together with the core
+types and the bare-wing pools, determine \(c,d_0,H_0\).
+\end{lemma}
+\begin{proof}
+Take \(Y=2(n+1)\) and let \(d=\max_{i\in\mathcal B}k_i\ge1\). Fix
+\[
+ x=\frac{Y^{d+1}-1}{Y^d-1}
+   =Y+\frac{Y-1}{Y^d-1}>Y .
+\]
+Then \(\gamma_0=(x-Y)/(1-x)=-Y^{-d}\). Every bare wing with
+\(k_i=d\) gives \(B_i(0)=0\), and each bare wing gives
+\(C_i(0)=1-Y^{k_i-1-d}>0\).
+Write \(J=B G+t M K/P_0\) in \eqref{eq:ghost}, where
+\begin{align*}
+ B&=\prod_{\mathcal B}B_i,&
+ G&=P_0\prod_{\mathcal P}(P_i+tx^{w_i}Y^{k_i}),\\
+ M&=x^cY^{d_0},&
+ K&=\frac{P_{\rm all}\prod_{\mathcal B}C_i}{\prod_{\mathcal B}P_i}.
+\end{align*}
+Use subscripts \([j]\) for coefficients of \(t^j\). Here \(B,K\) are
+known, \(B_{[0]}=0,\ K_{[0]}>0\), and \(G_{[0]}=P_{0,[0]}=1\).
+Coefficient comparison gives
+\begin{align}
+ J_{[1]}&=B_{[1]}+M K_{[0]},\notag\\
+ J_{[2]}&=B_{[2]}+B_{[1]}G_{[1]}+
+                    M\big(K_{[1]}-K_{[0]}P_{0,[1]}\big).
+ \label{eq:jets}
+\end{align}
+The first line determines \(M\). Both numerator and denominator of \(x\)
+are odd integers, while \(Y\) is even. The exponent of two in the
+rational \(M\) is \(d_0\) times its exponent in \(Y\), determining \(d_0\).
+Since \(x>1\), \(M/Y^{d_0}\) determines \(c\).
+
+We can now compute \(G_{[1]}\). It is the sum of \(x^q\) over
+\(H_{\rm all}\) with the bare-wing pools removed, plus the sum of
+\(x^{w_i}Y^{k_i}\) over the nonbare wing types, whose multiset is known
+once the centre has been removed. The second line of \eqref{eq:jets}
+therefore determines \(P_{0,[1]}=\sum_{q\in H_0}x^q\). To see that a
+single value suffices, suppose two possible pools first differ at their
+largest differing order \(m\). A surplus of one \(x^m\) exceeds the total
+opposing contribution at smaller orders, which is at most \(n x^{m-1}\).
+Thus equality determines the pool, since \(x>n\). The denominators
+\(1-x,1-Y,\ Y\) and the constant terms of all \(P_i\) used in the
+specialized evaluation are nonzero.
+\end{proof}
+
+In both cases subtract the known centre-red term, divide by \(P_0\)
+and, in \eqref{eq:ghost}, by the \(B_i\)'s. These latter factors are
+nonzero in the original rational function field. This yields the product
+of the remaining factors \(P_i+tx^{w_i}Y^{k_i}\). Its factors can be
+recovered with multiplicities in \(\Q(x)[t,Y]\). The reverse in \(Y\)
+of each one is \(P_iY^{k_i}+tx^{w_i}\), primitive and Eisenstein at
+\(t\) over \(\Q(x)[t]\), since \(P_i(0,x)=1\). Reversal preserves
+irreducibility here because neither endpoint coefficient is zero and
+\(Y\) divides neither polynomial. The value at \(t=0\) of each original
+factor is one, fixing associates. Its positive \(Y\)-term gives \(w_i,k_i\),
+and its \(tY^0\)-coefficient gives the entire pool \(H_i\).
+
+\section{A centre without an original leaf}\label{sec:bare}
+
+Now \(c=1\). If there is no bare wing, the centre's type is the unique
+bare entry in the type multiset. If there is one bare wing, the two bare
+vertices are adjacent and Lemma~\ref{lem:one} gives the centre type.
+With \(s\ge2\) bare wings, Lemma~\ref{lem:top} gives \(e_1\).
+Setting every \(r_q=1\) in it gives the sum of the bare-wing degrees
+\(k_i\). Subtract this from the excess degrees of all bare vertices
+to obtain \(d_0\). In each case the wing types \((k_i,a_i)\) are now
+the known multiset of interior types with one centre type removed.
+
+\subsection{Separating repeated nonbare wing types}
+
+Return to \eqref{eq:two} with \(\eta=z/x,\ V_i=x^{k_i}z^{a_i}\) and
+\(V_0=x^{d_0}\). At any site \(i\), including the centre, put
+\[
+ W_i=\prod_{q\in H_i}
+ \frac{1-(1-t\eta)z^{q-1}}{1-(1-t)z^{q-1}} .
+\]
+The summand of \eqref{eq:two} gives each selected vertex weight
+\(-(1-t)V_v\) and each selected internal edge the correction
+\((1-t\eta)/(1-t)\). Summing over the terminal vertices of \(K\) thus
+gives factors \(1-(1-t)z^{q-1}\) at unselected parents and
+\(1-(1-t\eta)z^{q-1}\) at selected parents. Divide by the known product
+of the former factors over \(H_{\rm all}\), then condition on the centre.
+The resulting observable is
+\begin{equation}
+ F=\prod_i(1-(1-t)V_iW_i)
+       -(1-t)V_0W_0\prod_i(1-(1-t\eta)V_iW_i).
+ \label{eq:separate}
+\end{equation}
+
+\begin{lemma}\label{lem:operator}
+Let \(A,D\) be monic polynomials of equal degree over a field, and let
+\(\lambda,\delta\) be scalars with \(\lambda\ne1\). The map
+\(Q(v)\mapsto A(v)Q(v)-\lambda D(v)Q(v-\delta)\) is injective.
+\end{lemma}
+\begin{proof}
+For a nonzero difference polynomial \(P\), the coefficient of degree
+\(\deg A+\deg P\) in its image is \((1-\lambda)\operatorname{lc}(P)\).
+\end{proof}
+
+\begin{lemma}\label{lem:nonbarewings}
+For a bare centre, \eqref{eq:separate} and the known wing types determine
+the multiset of pairs \((a_i,H_i)\) for all wings with \(a_i>0\).
+\end{lemma}
+\begin{proof}
+Fix one such type \((k,a)\). Work over a rational function extension
+containing \(z^{1/k}\) and a primitive \(k\)-th root of unity \(\zeta\),
+with \(z\) transcendental. Put \(x_*=\zeta z^{-a/k}\),
+\(\eta_*=z/x_*\), and set \(x=x_*(1+vt)\).
+In either product in \eqref{eq:separate}, the factor for wing \(i\)
+has zero constant term precisely when \(x_*^{k_i}z^{a_i}=1\). By
+transcendence of \(z\) and primitivity of \(\zeta\), this is equivalent
+to \(ka_i=ak_i\) and \(k\mid k_i\). Process the finite list of degrees on this slope in
+decreasing order. All the vanishing factors with \(k_i>k\), indexed
+by \(I_>\), therefore have known pools. The other vanishing factors are
+exactly the \(m\) copies of the current type.
+
+For any vanishing factor define
+\[
+ B_i^*=\sum_{q\in H_i}\frac{z^{q-1}}{1-z^{q-1}},\qquad
+ \beta_i=\frac{1-(\eta_*-1)B_i^*}{k_i},\qquad
+ \delta_i=\frac{\eta_*-1}{k_i}.
+\]
+For a terminal with \(Z=z^{q-1}\), the ratio defining \(W_i\) is
+\((1-Z+t\eta Z)/(1-Z+t Z)\). Its linear coefficient is
+\((\eta_*-1)Z/(1-Z)\), so
+\(W_i=1+t(\eta_*-1)B_i^*+O(t^2)\). On a vanishing factor we also have
+\(V_i=(1+vt)^{k_i}=1+k_i vt+O(t^2)\). Hence the coefficients of \(t\)
+in \(1-(1-t)V_iW_i\) and \(1-(1-t\eta)V_iW_i\) are respectively
+\(-k_i(v-\beta_i)\) and \(-k_i(v-\beta_i-\delta_i)\).
+Each product in \eqref{eq:separate} contains \(m+|I_>|\) factors with
+zero constant term. At exactly that degree in \(t\), each must supply
+its linear term. Every other factor contributes its constant term
+\(1-x_*^{k_i}z^{a_i}\), known from the wing type. The centre prefactor
+in the second product contributes \(x_*^{d_0}\), since \(W_0(0)=1\).
+Divide the resulting coefficient by the common nonzero constants and
+by the product of the \(-k_i\)'s of the vanishing factors. This gives
+\[
+ A(v)Q(v)-\lambda D(v)Q(v-\delta),\qquad
+ \lambda=x_*^{d_0},\quad \delta=(\eta_*-1)/k,
+\]
+where \(A=\prod_{i\in I_>}(v-\beta_i)\),
+\(D=\prod_{i\in I_>}(v-\beta_i-\delta_i)\), and \(Q\) is the monic
+product of \(v-\beta_i\) over the current type. If \(x_*^{d_0}=1\),
+raising \(x_*^k z^a=1\) to the \(d_0\)-th power would give
+\(z^{ad_0}=1\), impossible. Also \(\eta_*\ne1\) since \(z^{k+a}\ne1\).
+Lemma~\ref{lem:operator} recovers \(Q\), and its linear factors give
+every \(B_i^*\) with multiplicity. The functions \(z^h/(1-z^h)\) for
+positive \(h\) are linearly independent over \(\Q\) in finite sums.
+Indeed the smallest index with nonzero coefficient gives the lowest
+nonzero power of the sum at \(z=0\). Thus each \(B_i^*\) determines
+its pool and stays paired with the direct leaf count \(a\) of this type.
+\end{proof}
+
+\subsection{The last elementary symmetric function}
+
+\begin{lemma}\label{lem:extreme}
+Put \(D_H(v)=\prod_{q\in H}(1+(q-1)v)\). Then the observable
+\[
+ \sum_{j=1}^n M(j,2j+b)v^j =
+ D_{H_0}(v)\prod_{i=1}^b\bigl(D_{H_i}(v)-1\bigr)
+ \label{eq:extreme}\tag{\(\ast\)}
+\]
+uses every deep wing and permits at most one marked leaf per cluster.
+\end{lemma}
+\begin{proof}
+Join the centre to the \(j\) marked vertices. If \(m\) deep wings are
+used, their first edges account for \(m\) edges of the union. Each
+marked vertex contributes at most two further edges on its path.
+Its Steiner tree consequently has at most \(m+2j\le b+2j\) edges.
+Equality requires all \(b\) wings, two further edges per mark, and
+no shared such edge. Thus each mark is an original leaf of a cluster,
+and marked clusters are distinct. Conversely these choices use all wings
+and put the centre on the Steiner tree since \(b\ge2\). Their paths
+have exactly \(b+2j\) edges. Counting independently in each cluster
+and enforcing a nonempty choice per wing gives the product.
+\end{proof}
+
+For the two trees of Example~\ref{ex:thirteen}, \eqref{eq:extreme}
+is \(8v^2+12v^3+4v^4\) and \(9v^2+12v^3+4v^4\), respectively.
+
+\begin{lemma}\label{lem:missing}
+In \(\Q[[v]]\) let \(F_1,\ldots,F_s\in v\Q[[v]]\), with \(s\ge1\).
+Their first \(s-1\) elementary symmetric functions and the single series
+\(B=\prod_i(1-\exp(-F_i))\) determine their multiset.
+\end{lemma}
+\begin{proof}
+Let \(\phi(Z)=(1-\exp(-Z))/Z\), whose constant term is one. The
+degree-\(m\) part of \(\prod_i\phi(X_i)\) is a symmetric homogeneous
+polynomial. By the fundamental theorem of symmetric polynomials it has
+a unique expression in elementary symmetric functions. This expression
+is weighted homogeneous of degree \(m\) if the \(j\)-th variable has
+weight \(j\), by scaling all \(X_i\) by an indeterminate. Write \(V_N\)
+for the sum of these polynomials through weight \(N\). Substituting the
+elementary functions of the \(F_i\)'s discards no terms modulo \(v^{N+1}\),
+as their orders are at least their weights.
+
+Fix the first \(s-1\) functions. Temporarily regard \(V_N\) as a
+polynomial in its last variable \(E\), over \(\Q[[v]]\).
+For \(E=\prod_i F_i\) we have \(B\equiv E V_N(E)\pmod{v^{N+1}}\).
+Suppose two candidates \(E,E'\in v^s\Q[[v]]\) first differ at degree
+\(N\). Subtract the two congruences and factor the result as
+\[
+ (E-E')\big(V_N(E)+E'\,\Delta V_N(E,E')\big),
+\]
+where \(\Delta V_N\) is the polynomial divided difference. The parenthesis
+has constant term one. The coefficient of \(v^N\) is therefore the
+nonzero first difference, a contradiction. This finite argument proves
+uniqueness without division by \(E-E'\) in a truncated ring.
+All coefficients of \(\prod_i(Z-F_i)\) are now determined. Unique
+factorization in \(\Q((v))[Z]\) identifies its multiset of linear factors.
+\end{proof}
+
+If \(s=0\), subtract the known wing pools from \(H_{\rm all}\) to get
+\(H_0\). Suppose \(s\ge1\). Divide \eqref{eq:extreme} by
+\(D_{H_{\rm all}}=D_{H_0}\prod_{i=1}^bD_{H_i}\) and by every known
+factor \(1-D_{H_i}^{-1}\) of a leafy wing, with its multiplicity.
+These divisions take place in \(\Q(v)\). Since each wing pool is
+nonempty and every \(q\ge2\), all these factors are nonzero. The
+quotient equals \(\prod_{\rm bare}(1-D_{H_i}^{-1})\), which is regular at
+\(v=0\) because \(D_{H_i}(0)=1\). Its expansion in \(\Q[[v]]\) is
+\(\prod_{\rm bare}(1-\exp(-F_i))\), where
+\[
+ F_i=\log D_{H_i}=\sum_{q\in H_i}\log(1+(q-1)v).
+\]
+The normalized coefficient from the actual cuts in \eqref{eq:actual}
+supplies \(e_1,\ldots,e_{s-1}\) by \eqref{eq:baretop}. Substituting
+\(r_q=\log(1+(q-1)v)\) sends each \(L_i\) to \(F_i\), giving the
+first \(s-1\) elementary symmetric functions of these same unknown wings.
+Lemma~\ref{lem:missing} gives every \(F_i\). In the polynomial
+\(\exp F_i=D_{H_i}\), the multiplicity of the root \(-1/(q-1)\)
+is the multiplicity of \(q\) in this wing. This includes \(s=1\),
+when \(D_{H_1}=(1-B)^{-1}\), and \(s=b\), when the product of known
+wing ratios is empty. Subtraction from \(H_{\rm all}\) gives \(H_0\).
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:steiner} places both trees in the same diameter class.
+Their type multisets, the highest star layer and, when needed,
+Lemma~\ref{lem:one} give the same centre case. The preceding constructions
+recover identical \((c-1,H_0)\) and multisets of \((a_i,H_i)\). Match
+their centres, pair wings of the same type and pool by any bijection,
+pair clusters of equal order within each matched site, and then pair the
+pendant leaves at each matched vertex. These bijections exhaust both
+vertex sets and carry exactly the centre, root, cluster and pendant
+edges to their counterparts.
+\end{proof}
+
+\section{Reconstruction and verification}\label{sec:verification}
+
+The manuscript, Lean source, Python programs and census data are
+available at \url{https://github.com/Kyf-eng/diameter-six-chromatic-trees}.
+All commands below are relative to the root of
+\href{https://github.com/Kyf-eng/diameter-six-chromatic-trees/releases/tag/v1.0.0}
+{release \texttt{v1.0.0}}.
+
+\subsection{A finite search on the coefficients}
+All uniqueness statements apply to coefficients of actual trees. For an
+explicit finite reconstruction, derive the type multiset and the
+one-cut table, whose entry at \(j\le n/2\) counts edges separating
+parts of sizes \(j,n-j\).
+From the latter remove one contribution of folded order \(1\) per original
+leaf and one of order \(\min(q,n-q)\) per cluster. The remaining entries
+are the folded wing orders. Try each feasible centre type, distribute
+cluster orders subject to each wing's cluster count and folded order,
+and compare the entire ordinary cut polynomial of each candidate.
+The true parameters occur in this finite list. Theorem~\ref{thm:main}
+shows that exact comparison retains one unordered profile.
+
+\begin{center}
+\begin{tabular}{@{}crrrrrrrrr@{}}
+\toprule
+Order & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\
+\midrule
+Trees recovered & 1 & 3 & 11 & 29 & 74 & 167 & 367 & 755 & 1515\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program \path{scripts/census.py}
+enumerates the above 2,922 unlabelled trees, represents each input as
+signed power-sum coefficients, and compares the unique output to the
+parameters independently read at its geometric centre. A 32-vertex
+tree of diameter seven is rejected by its distance distribution.
+The program \path{scripts/local_checks.py} tests \eqref{eq:jets} on
+all 242 applicable trees of orders seven through thirteen, supplying
+the bare pools as the local lemma requires. It also enumerates all
+65,536 retained-edge sets for a 17-vertex tree with both wing types and
+all 4,096 sets for each tree in Example~\ref{ex:thirteen}. It recovers
+the centre in the first example and obtains the two diameter-pair counts
+directly from \eqref{eq:triangle} in the others. Run both finite
+computations with
+\begin{verbatim}
+python -B scripts/census.py --check data/census.json
+python -B scripts/local_checks.py
+\end{verbatim}
+
+\subsection{Scope of the Lean verification}
+The Lean library is loaded by \texttt{import DiameterSix}. Its main
+declaration, \path{DiameterSix.diameterSix_against_arbitrary}, proves
+Theorem~\ref{thm:main} and is defined in the module
+\path{DiameterSix.Reconstruction.General}, at
+\path{lean/DiameterSix/Reconstruction/General.lean}. Its vertex types \(V,W\) range over
+independent universes and carry finite enumerations. Its graph arguments
+are \(G:\mathrm{SimpleGraph}(V)\) and \(H:\mathrm{SimpleGraph}(W)\).
+The hypotheses assert that both graphs are trees, that \(G\) has
+diameter six, and that \path{DiameterSix.Graph.OrdinaryCSFEq} holds.
+This last predicate compares, for every \(m\), the two proper-colouring
+polynomials with \(m\) independent colour variables over \(\Q\)
+(Section~\ref{sec:data}). The conclusion \(\mathrm{Nonempty}(G\simeq_g H)\)
+asserts existence of an unrooted graph isomorphism. The proof derives
+the diameter of \(H\) from the same input. Corollary~\ref{cor:small}
+also uses the external theorem for the smaller diameters and is a
+corollary in this paper.
+
+\begingroup\raggedright
+\smallskip\noindent\emph{Reduction.}
+If every nonleaf touches an original leaf, the proof invokes
+\path{DiameterSix.ProperSpin.proper_against_arbitrary}.
+Otherwise \path{DiameterSix.nonproper_centralSignature_eq} proves
+equality of the branch multisets at the actual centres, using the
+following two cases.
+
+\smallskip\noindent\emph{Leafy centre with bare wings.}
+For a single bare wing, \path{DiameterSix.Geometry.sole_leafy_signature}
+recovers the bare root's neighbours. For several,
+\path{DiameterSix.Cuts.signature_leafy_many} uses the actual star
+coefficient. The two-wing weight comparison in Lemma~\ref{lem:weight}
+is \path{DiameterSix.TwoBareWeights.two_bare_centre_weight}.
+Both cases pass the bare pools to the three-colour reconstruction.
+
+\smallskip\noindent\emph{Bare centre.}
+The declaration \path{DiameterSix.Cuts.bareExcess_of_csf}
+identifies the centre degree. Then \path{DiameterSix.Slope.leafyWings_of_bare_excess}
+recovers the leafy wings by the two-colour observation and descent in \(k\).
+The remaining wings are recovered by
+\path{DiameterSix.Cuts.signature_bare_center_after_leafy}, which cancels
+the common star factors and applies
+\path{DiameterSix.BareComparison.recover_remaining_on_levels} to the
+Steiner counts. Here cluster order \(q\) is encoded by \(q-2\),
+so the formal \(\operatorname{slot}(q-2)\) is \(S_q=Z_q/Z_2\).
+Finally \path{DiameterSix.iso_of_centralSignature_eq} assembles the isomorphism.
+\par\endgroup
+
+The Python programs above test reconstructions on specified finite
+families. The Lean conclusion is an existence statement over all finite
+trees in Theorem~\ref{thm:main}. To rebuild the 103 project modules with
+Lean~4.19.0 and the locked mathlib revision, run
+\begin{verbatim}
+python -B scripts/verify.py
+\end{verbatim}
+The verifier also enumerates the two 13-vertex trees in
+Example~\ref{ex:thirteen} and the 12-vertex tree with central pool
+\(\{2\}\) and three bare wings of pool \(\{2\}\). It checks all
+4,096, 4,096 and 2,048 edge subsets, respectively. At \(u=2\) and
+\(r_q=2q-1\), the degree-five coefficients in \(\tau\) are 525, 525
+and 107. The corresponding \(M(b,3b)\) are 8, 9 and 1.
+The verifier reports the full types and transitive axiom dependencies
+of the named declarations, including definitions and auxiliary lemmas.
+The final theorem's transitive axiom dependencies are \path{propext},
+\path{Classical.choice} and \path{Quot.sound}.
+
+\section*{Contributions and AI use}
+Keyang Feng initiated this project and serves as its contact
+(\href{mailto:fkymit@gmail.com}{\nolinkurl{fkymit@gmail.com}}).
+OpenAI Codex developed the mathematical arguments, wrote the Lean
+formalization and the code for the finite checks, and drafted the manuscript.
+A separate Codex session reviewed the correspondence between the written
+proof and the Lean formalization.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\raggedright
+\bibitem{apmz} J. Aliste-Prieto, A. de Mier and J. Zamora,
+\emph{On trees with the same restricted \(U\)-polynomial and the
+Prouhet--Tarry--Escott problem},
+\href{https://doi.org/10.1016/j.disc.2016.09.019}{Discrete Math.}
+340 (2017), 1435--1441. The numbering cited here is from
+\href{https://arxiv.org/abs/1509.09210v1}{arXiv:1509.09210v1} (2015).
+\bibitem{awan} S. A. Awan, \emph{First-derivative chromatic symmetric
+reconstruction for proper trees},
+\href{https://arxiv.org/abs/2609.13464v2}{arXiv:2609.13464v2} (2026).
+\bibitem{got} M. Gonzalez, R. Orellana and M. Tomba,
+\emph{On the reconstruction of trees from their chromatic symmetric functions},
+\href{https://www.mat.univie.ac.at/~slc/wpapers/FPSAC2025/78.pdf}
+{S\'em. Lothar. Combin.} 93B (2025), Art.~78.
+\href{https://arxiv.org/abs/2507.15986v1}{arXiv:2507.15986v1}.
+\bibitem{hj} S. Heil and C. Ji, \emph{On an algorithm for comparing the
+chromatic symmetric functions of trees},
+\href{https://ajc.maths.uq.edu.au/pdf/75/ajc_v75_p210.pdf}
+{Australas. J. Combin.} 75 (2019), 210--222.
+\bibitem{liu} R. I. Liu and M. Tang, \emph{Generalized degree polynomials
+of trees}, \href{https://arxiv.org/abs/2411.18972v2}{arXiv:2411.18972v2} (2026).
+\bibitem{mmw} J. L. Martin, M. Morin and J. D. Wagner, \emph{On
+distinguishing trees by their chromatic symmetric functions},
+J. Combin. Theory Ser. A 115 (2008), 237--253.
+\href{https://arxiv.org/abs/math/0609339v3}{arXiv:math/0609339v3}.
+\bibitem{ot} R. Orellana and M. Tomba, \emph{Proper implies improper
+for the chromatic symmetric function},
+\href{https://arxiv.org/abs/2611.18940v1}{arXiv:2611.18940v1} (2026).
+\bibitem{stanley} R. P. Stanley, \emph{A symmetric function generalization
+of the chromatic polynomial of a graph},
+\href{https://doi.org/10.1006/aima.1995.1020}{Adv. Math.} 111 (1995), 166--194.
+\bibitem{zeng} Z. Zeng, \emph{Multiplicity-isolated cores and chromatic
+symmetric reconstruction of trees},
+\href{https://arxiv.org/abs/2608.18179v1}{arXiv:2608.18179v1} (2026).
+\end{thebibliography}
+\noindent\small Bibliographic versions checked on November 26, 2026.
+\end{document}
